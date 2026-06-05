@@ -1,0 +1,154 @@
+@mixin resume-card-hover {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(26, 58, 95, 0.12);
+  }
+}
+
+.rb-btn-primary {
+  background: var(--btn-primary-bg-color);
+  color: var(--btn-primary-text-color);
+  border: none;
+  border-radius: 8px;
+  padding: 0.6rem 1.2rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s, transform 0.15s;
+  &:hover:not(:disabled) {
+    opacity: 0.92;
+  }
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.rb-btn-ghost {
+  background: var(--ghost-btn-bg);
+  color: var(--body-text-color);
+  border: 1px solid var(--border-grey-color);
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+  &:hover:not(:disabled) {
+    background: var(--ghost-btn-hover-bg);
+  }
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.rb-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+
+  &--sm {
+    width: 16px;
+    height: 16px;
+  }
+
+  &--xs {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.rb-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--border-grey-color);
+  border-radius: 8px;
+  background: var(--ghost-btn-bg);
+  color: var(--body-text-color);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: var(--ghost-btn-hover-bg);
+    color: var(--royal-blue-text-color);
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  &--xs {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 6px;
+  }
+}
+
+.rb-btn-group {
+  display: inline-flex;
+  align-items: center;
+
+  .rb-icon-btn:not(:only-child):first-child {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  .rb-icon-btn:not(:only-child):last-child {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    margin-left: -1px;
+  }
+
+  .rb-icon-btn:not(:first-child):not(:last-child) {
+    border-radius: 0;
+    margin-left: -1px;
+  }
+}
+
+.rb-toolbar-divider {
+  width: 1px;
+  height: 1.25rem;
+  background: var(--border-subtle);
+  margin: 0 0.25rem;
+  flex-shrink: 0;
+}
+
+.rb-btn-ghost--sm {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.75rem;
+}
+
+.rb-btn-icon-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.rb-badge {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  &--draft {
+    background: #fef3c7;
+    color: #92400e;
+  }
+  &--completed {
+    background: #d1fae5;
+    color: #065f46;
+  }
+  &--optimized {
+    background: #e0e7ff;
+    color: #3730a3;
+  }
+}

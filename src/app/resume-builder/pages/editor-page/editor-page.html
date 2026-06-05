@@ -1,0 +1,429 @@
+@if (resume(); as r) {
+  <div class="editor">
+    <header class="editor__top">
+      <a routerLink="/resume" class="editor__back" aria-label="Back to dashboard">
+        <svg class="rb-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/>
+        </svg>
+        <span>Dashboard</span>
+      </a>
+      <input
+        class="editor__title-input"
+        [value]="r.title"
+        (change)="renameTitle($event)"
+      />
+      <div class="editor__status">
+        @if (saving()) {
+          <span class="editor__status-item">
+            <span class="editor__spinner" aria-hidden="true"></span>
+            Saving…
+          </span>
+        } @else if (savedAt()) {
+          <span class="editor__status-item editor__status-item--saved">
+            <svg class="rb-icon rb-icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 6L9 17l-5-5"/>
+            </svg>
+            Saved {{ savedAt() | date: 'shortTime' }}
+          </span>
+        }
+        <span class="editor__complete">Profile {{ completeness() }}%</span>
+      </div>
+      <div class="editor__top-actions">
+        <div class="rb-btn-group" role="group" aria-label="Undo and redo">
+          <button
+            type="button"
+            class="rb-icon-btn"
+            (click)="undo()"
+            [disabled]="!history.canUndo()"
+            aria-label="Undo"
+            title="Undo (Ctrl+Z)"
+          >
+            <svg class="rb-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a5 5 0 0 1 5 5v2M3 10l4-4M3 10l4 4"/>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="rb-icon-btn"
+            (click)="redo()"
+            [disabled]="!history.canRedo()"
+            aria-label="Redo"
+            title="Redo (Ctrl+Y)"
+          >
+            <svg class="rb-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M21 10H11a5 5 0 0 0-5 5v2M21 10l-4-4M21 10l-4 4"/>
+            </svg>
+          </button>
+        </div>
+        <span class="rb-toolbar-divider" aria-hidden="true"></span>
+        <button type="button" class="rb-btn-ghost rb-btn-ghost--sm" (click)="saveDraft()">Draft</button>
+        <button type="button" class="rb-btn-ghost rb-btn-ghost--sm" (click)="markCompleted()">Complete</button>
+        <span class="rb-toolbar-divider" aria-hidden="true"></span>
+        <button type="button" class="rb-btn-ghost rb-btn-ghost--sm rb-btn-icon-label" (click)="loadVersions()" title="Version history">
+          <svg class="rb-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/>
+          </svg>
+          History
+        </button>
+        <button type="button" class="rb-btn-ghost rb-btn-ghost--sm rb-btn-icon-label" (click)="printPdf()" title="Download PDF">
+          <svg class="rb-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8M10 9H8"/>
+          </svg>
+          PDF
+        </button>
+        <button type="button" class="rb-btn-primary rb-btn-icon-label" (click)="shareLink()">
+          <svg class="rb-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/>
+          </svg>
+          Share
+        </button>
+      </div>
+    </header>
+
+    <div class="editor__ai-bar">
+      <button
+        type="button"
+        class="editor__ai-toggle"
+        (click)="toggleAiPanel()"
+        [attr.aria-expanded]="showAiPanel()"
+      >
+        <svg class="rb-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 2l1.2 3.6L17 7l-3.8 1.2L12 12l-1.2-3.8L7 7l3.8-1.4L12 2z"/>
+        </svg>
+        AI tools
+        <svg class="rb-icon editor__ai-chevron" [class.editor__ai-chevron--open]="showAiPanel()" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
+        </svg>
+      </button>
+      @if (atsScore() != null) {
+        <span class="editor__ats rb-badge rb-badge--optimized">ATS {{ atsScore() }}%</span>
+      }
+      @if (aiLoading()) {
+        <span class="editor__ai-msg">AI working…</span>
+      } @else if (aiMessage()) {
+        <span class="editor__ai-msg">{{ aiMessage() }}</span>
+      }
+      @if (showAiPanel()) {
+        <div class="editor__ai-actions">
+          <button type="button" [disabled]="aiLoading()" (click)="runAi('improve-summary')">Improve Summary</button>
+          <button type="button" [disabled]="aiLoading()" (click)="runAi('rewrite-experience')">Rewrite Experience</button>
+          <button type="button" [disabled]="aiLoading()" (click)="runAi('make-ats-friendly')">ATS Friendly</button>
+          <button type="button" [disabled]="aiLoading()" (click)="runAi('professional-tone')">Professional Tone</button>
+          <button type="button" [disabled]="aiLoading()" (click)="runAi('quantify-achievements')">Quantify</button>
+          <button type="button" [disabled]="aiLoading()" (click)="runAi('shorten-content')">Shorten</button>
+          <button type="button" class="editor__jd-btn" [disabled]="aiLoading()" (click)="openResumeImportModal()">
+            <svg class="rb-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M7 10l5 5 5-5M12 15V3"/>
+            </svg>
+            Import resume
+          </button>
+          <button type="button" class="editor__jd-btn" [disabled]="aiLoading()" (click)="openJdModal()">
+            <svg class="rb-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+            </svg>
+            Add job description
+          </button>
+          <button type="button" [disabled]="aiLoading()" (click)="optimizeForJd()">Optimize for JD</button>
+        </div>
+      }
+    </div>
+
+    <div class="editor__panels">
+      <aside class="editor__sidebar">
+        <h3>Sections</h3>
+        <ul
+          class="sec-list"
+          cdkDropList
+          cdkDropListLockAxis="y"
+          (cdkDropListDropped)="onSectionDrop($event)"
+        >
+          @for (key of sidebarSectionKeys; track key) {
+            <li
+              class="sec-list__item"
+              cdkDrag
+              cdkDragLockAxis="y"
+              cdkDragPreviewContainer="parent"
+              cdkDragBoundary=".editor__sidebar"
+              cdkDragPreviewClass="sec-list__item--dragging"
+              [cdkDragConstrainPosition]="constrainSectionDrag"
+              [class.active]="activeSection() === key"
+            >
+              <div class="sec-list__slot" *cdkDragPlaceholder></div>
+              <button type="button" class="sec-btn" (click)="selectSection(key)">
+                {{ sectionLabel(key) }}
+              </button>
+              <span class="sec-drag" cdkDragHandle tabindex="0" title="Drag to reorder" aria-label="Drag to reorder section">
+                <svg class="rb-icon rb-icon--xs" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="9" cy="7" r="1.25" fill="currentColor"/>
+                  <circle cx="15" cy="7" r="1.25" fill="currentColor"/>
+                  <circle cx="9" cy="12" r="1.25" fill="currentColor"/>
+                  <circle cx="15" cy="12" r="1.25" fill="currentColor"/>
+                  <circle cx="9" cy="17" r="1.25" fill="currentColor"/>
+                  <circle cx="15" cy="17" r="1.25" fill="currentColor"/>
+                </svg>
+              </span>
+            </li>
+          }
+        </ul>
+        <button type="button" class="sec-personal" (click)="selectSection('personalInfo')">
+          Personal Information
+        </button>
+      </aside>
+
+      <main class="editor__form" [formGroup]="form">
+        <section id="section-personalInfo" formGroupName="personalInfo" [style.order]="sectionOrderIndex('personalInfo')">
+          <h2 (click)="toggleCollapse('personalInfo')">Personal Information</h2>
+          @if (!isCollapsed('personalInfo')) {
+            <div class="field-grid">
+              <label>Full name<input formControlName="fullName" /></label>
+              <label>Job title<input formControlName="jobTitle" /></label>
+              <label>Email<input formControlName="email" type="email" /></label>
+              <label>Phone<input formControlName="phone" /></label>
+              <label>Location<input formControlName="location" /></label>
+              <label>LinkedIn<input formControlName="linkedin" /></label>
+              <label>Website<input formControlName="website" /></label>
+            </div>
+          }
+        </section>
+
+        <section id="section-summary" [style.order]="sectionOrderIndex('summary')">
+          <h2 (click)="toggleCollapse('summary')">Summary</h2>
+          @if (!isCollapsed('summary')) {
+            <textarea formControlName="summary" rows="5" placeholder="Professional summary…"></textarea>
+            <span class="char-count">{{ summaryLength() }} / 600</span>
+          }
+        </section>
+
+        <section id="section-experience" [style.order]="sectionOrderIndex('experience')">
+          <h2>
+            Experience
+            <button type="button" class="entry-add" (click)="addExperience()">
+              <svg class="rb-icon rb-icon--xs" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 12h14"/>
+              </svg>
+              Add
+            </button>
+          </h2>
+          <div formArrayName="experience">
+            @for (exp of experienceArray().controls; track $index; let i = $index) {
+              <div class="entry-card" [formGroupName]="i">
+                <button type="button" class="remove" (click)="removeExperience(i)" aria-label="Remove experience">
+                  <svg class="rb-icon rb-icon--xs" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M8 6V4h8v2m-1 14H9a2 2 0 0 1-2-2V8h10v10a2 2 0 0 1-2 2z"/>
+                  </svg>
+                </button>
+                <label>Role<input formControlName="role" /></label>
+                <label>Company<input formControlName="company" /></label>
+                <label>Location<input formControlName="location" /></label>
+                <label>Start<input formControlName="startDate" /></label>
+                <label>End<input formControlName="endDate" /></label>
+                <label><input type="checkbox" formControlName="current" /> Current</label>
+                <label>Description<textarea formControlName="description" rows="4"></textarea></label>
+              </div>
+            }
+          </div>
+        </section>
+
+        <section id="section-education" [style.order]="sectionOrderIndex('education')">
+          <h2>
+            Education
+            <button type="button" class="entry-add" (click)="addEducation()">
+              <svg class="rb-icon rb-icon--xs" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 12h14"/>
+              </svg>
+              Add
+            </button>
+          </h2>
+          <div formArrayName="education">
+            @for (edu of educationArray().controls; track $index; let i = $index) {
+              <div class="entry-card" [formGroupName]="i">
+                <button type="button" class="remove" (click)="removeEducation(i)" aria-label="Remove education">
+                  <svg class="rb-icon rb-icon--xs" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M8 6V4h8v2m-1 14H9a2 2 0 0 1-2-2V8h10v10a2 2 0 0 1-2 2z"/>
+                  </svg>
+                </button>
+                <label>Degree<input formControlName="degree" /></label>
+                <label>Institution<input formControlName="institution" /></label>
+                <label>Location<input formControlName="location" /></label>
+                <label>Start<input formControlName="startDate" /></label>
+                <label>End<input formControlName="endDate" /></label>
+              </div>
+            }
+          </div>
+        </section>
+
+        <section id="section-skills" [style.order]="sectionOrderIndex('skills')">
+          <h2>
+            Skills
+            <button type="button" class="entry-add" (click)="addSkill()">
+              <svg class="rb-icon rb-icon--xs" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 12h14"/>
+              </svg>
+              Add
+            </button>
+          </h2>
+          <div formArrayName="skills" class="skills-list">
+            @for (sk of skillsArray().controls; track $index; let i = $index) {
+              <div class="skill-row">
+                <input [formControlName]="i" placeholder="Skill" />
+                <button type="button" class="rb-icon-btn rb-icon-btn--xs" (click)="removeSkill(i)" aria-label="Remove skill">
+                  <svg class="rb-icon rb-icon--xs" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M18 6L6 18M6 6l12 12"/>
+                  </svg>
+                </button>
+              </div>
+            }
+          </div>
+        </section>
+
+        <section id="section-projects" [style.order]="sectionOrderIndex('projects')">
+          <h2>
+            Projects
+            <button type="button" class="entry-add" (click)="addProject()">
+              <svg class="rb-icon rb-icon--xs" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 12h14"/>
+              </svg>
+              Add
+            </button>
+          </h2>
+          <div formArrayName="projects">
+            @for (p of projectsArray().controls; track $index; let i = $index) {
+              <div class="entry-card" [formGroupName]="i">
+                <label>Name<input formControlName="name" /></label>
+                <label>URL<input formControlName="url" /></label>
+                <label>Description<textarea formControlName="description" rows="3"></textarea></label>
+              </div>
+            }
+          </div>
+        </section>
+      </main>
+
+      <aside class="editor__preview">
+        <div class="preview-toolbar">
+          <button type="button" class="rb-icon-btn" (click)="zoomOut()" aria-label="Zoom out" title="Zoom out">
+            <svg class="rb-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 12h14"/>
+            </svg>
+          </button>
+          <span class="preview-toolbar__zoom">{{ (zoom() * 100) | number: '1.0-0' }}%</span>
+          <button type="button" class="rb-icon-btn" (click)="zoomIn()" aria-label="Zoom in" title="Zoom in">
+            <svg class="rb-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 12h14"/>
+            </svg>
+          </button>
+        </div>
+        <app-resume-preview
+          [layoutKey]="r.layoutKey ?? 'modern-pro'"
+          [content]="contentFromForm()"
+          [sectionOrder]="sectionOrder"
+          [zoom]="zoom()"
+        />
+      </aside>
+    </div>
+
+    @if (showJdModal()) {
+      <app-jd-upload-modal
+        [resumeId]="r.id"
+        (closed)="showJdModal.set(false)"
+        (uploaded)="onJdUploaded($event)"
+      />
+    }
+
+    @if (showResumeImportModal()) {
+      <app-resume-import-modal
+        mode="replace"
+        [resumeId]="r.id"
+        (closed)="showResumeImportModal.set(false)"
+        (imported)="onResumeImported($event)"
+      />
+    }
+
+    @if (showJdPickModal()) {
+      <div
+        class="editor__modal"
+        role="dialog"
+        aria-labelledby="jd-pick-title"
+        aria-modal="true"
+        (click)="closeJdPickModal()"
+      >
+        <div class="editor__modal-box editor__jd-pick" (click)="$event.stopPropagation()">
+          <h3 id="jd-pick-title">Choose job description</h3>
+          <p class="editor__jd-pick-lead">Select which posting to tailor this resume for.</p>
+          <ul class="editor__jd-pick-list">
+            @for (jd of jobDescriptions(); track jd.id) {
+              <li>
+                <label class="editor__jd-pick-item" [class.editor__jd-pick-item--active]="selectedOptimizeJdId() === jd.id">
+                  <input
+                    type="radio"
+                    name="optimizeJd"
+                    [value]="jd.id"
+                    [checked]="selectedOptimizeJdId() === jd.id"
+                    (change)="selectOptimizeJd(jd.id)"
+                  />
+                  <span class="editor__jd-pick-main">
+                    <span class="editor__jd-pick-name">{{ jdDisplayLabel(jd) }}</span>
+                    <span class="editor__jd-pick-meta">
+                      {{ jd.createdAt | date: 'medium' }}
+                      @if (jd.extractedKeywords.length) {
+                        · {{ jd.extractedKeywords.length }} keywords
+                      }
+                    </span>
+                  </span>
+                </label>
+              </li>
+            }
+          </ul>
+          <div class="editor__jd-pick-foot">
+            <button type="button" class="rb-btn-ghost rb-btn-ghost--sm" [disabled]="aiLoading()" (click)="closeJdPickModal()">
+              Cancel
+            </button>
+            <button type="button" class="rb-btn-ghost rb-btn-ghost--sm" (click)="openJdModalFromPick()">
+              Add another
+            </button>
+            <button
+              type="button"
+              class="rb-btn-primary rb-btn-icon-label"
+              [disabled]="!selectedOptimizeJdId() || aiLoading()"
+              (click)="confirmOptimizeForJd()"
+            >
+              @if (aiLoading()) {
+                <span class="editor__spinner" aria-hidden="true"></span>
+                Optimizing…
+              } @else {
+                <svg class="rb-icon rb-icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M9 19V6M15 19v-8M21 19V10M3 19h18"
+                  />
+                </svg>
+                Optimize resume
+              }
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+
+    @if (showVersions()) {
+      <div class="editor__modal" (click)="showVersions.set(false)">
+        <div class="editor__modal-box" (click)="$event.stopPropagation()">
+          <h3>Version history</h3>
+          <ul>
+            @for (v of versions(); track v.id) {
+              <li>
+                <span>v{{ v.versionNumber }} — {{ v.label }} ({{ v.createdAt | date: 'short' }})</span>
+                <button type="button" class="rb-btn-ghost rb-btn-ghost--sm" (click)="restoreVersion(v)">Restore</button>
+              </li>
+            }
+          </ul>
+        </div>
+      </div>
+    }
+  </div>
+} @else {
+  <p class="editor__loading">Loading editor…</p>
+}

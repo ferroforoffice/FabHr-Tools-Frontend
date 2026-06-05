@@ -1,0 +1,92 @@
+<div class="tpl">
+  <header class="tpl__header">
+    <a routerLink="/resume" class="tpl__back">← My Resumes</a>
+    <div class="tpl__header-row">
+      <div>
+        <h1>Resume Templates</h1>
+        <p>ATS-friendly layouts designed for modern hiring workflows.</p>
+      </div>
+      <button type="button" class="rb-btn-ghost rb-btn-icon-label" (click)="openImport()">
+        <svg class="rb-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+        </svg>
+        Import resume
+      </button>
+    </div>
+  </header>
+
+  <div class="tpl__toolbar">
+    <input
+      type="search"
+      placeholder="Search templates..."
+      [(ngModel)]="search"
+      (ngModelChange)="load()"
+    />
+    <div class="tpl__cats">
+      @for (c of categories; track c.value) {
+        <button
+          type="button"
+          [class.active]="category === c.value"
+          (click)="category = c.value; load()"
+        >
+          {{ c.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="tpl__grid">
+      @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+        <div class="tpl__card tpl__card--sk"></div>
+      }
+    </div>
+  } @else {
+    <div class="tpl__grid">
+      @for (t of filteredTemplates(); track t.id) {
+        <article class="tpl__card">
+          <button type="button" class="tpl__fav" (click)="toggleFavorite(t.id, $event)">
+            {{ isFavorite(t.id) ? '★' : '☆' }}
+          </button>
+          <div class="tpl__preview" (click)="openPreview(t)">
+            <div class="tpl__preview-mock" [attr.data-layout]="t.layoutKey"></div>
+          </div>
+          <div class="tpl__info">
+            <h3>{{ t.name }}</h3>
+            <span class="tpl__cat">{{ categoryLabel(t.category) }}</span>
+            <div class="tpl__ats-bar">
+              <span>ATS {{ t.atsFriendliness }}%</span>
+              <div class="tpl__ats-fill" [style.width.%]="t.atsFriendliness"></div>
+            </div>
+            <button type="button" class="rb-btn-primary tpl__use" (click)="useTemplate(t)">
+              Use Template
+            </button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+
+  @if (showImportModal()) {
+    <app-resume-import-modal
+      mode="create"
+      [templates]="templates()"
+      (closed)="showImportModal.set(false)"
+      (imported)="onResumeImported($event)"
+    />
+  }
+
+  @if (previewTpl(); as t) {
+    <div class="tpl__modal" (click)="closePreview()" role="dialog">
+      <div class="tpl__modal-inner" (click)="$event.stopPropagation()">
+        <button type="button" class="tpl__close" (click)="closePreview()">×</button>
+        <h2>{{ t.name }}</h2>
+        <p>{{ t.description }}</p>
+        <div class="tpl__modal-preview" [attr.data-layout]="t.layoutKey"></div>
+        <button type="button" class="rb-btn-primary" (click)="useTemplate(t); closePreview()">
+          Use Template
+        </button>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,256 @@
+<section class="form-shell">
+  <div class="form-layout">
+    <aside class="form-sidebar">
+      <header class="form-header">
+        <p class="sidebar-eyebrow">Offer Letter Wizard</p>
+        <h2>Offer details</h2>
+        <p>Complete each section at your own pace. Your answers stay in this browser until you clear them.</p>
+      </header>
+    </aside>
+
+    <div class="card">
+      <div class="progress-wrap" aria-hidden="true">
+        <p class="step-meta">Step {{ currentStep }} of {{ totalSteps }}</p>
+        <div class="progress-nodes">
+          @for (step of stepNumbers; track step) {
+            <div
+              class="node-item"
+              [class.node-item--active]="step === currentStep"
+              [class.node-item--done]="step < currentStep"
+            >
+              <div class="node-circle">{{ step }}</div>
+              @if (step < totalSteps) {
+                <div class="node-line"></div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <p class="layout-picked" role="status">
+        <span class="layout-picked__label">Layout</span>
+        <span class="layout-picked__name">{{ selectedLayoutTitle }}</span>
+        <a routerLink="/templates" class="layout-picked__change" (click)="persistDraft()">Change</a>
+      </p>
+
+    @if (currentStep === 1) {
+      <div class="step-panel">
+        <h3 class="step-heading">Company &amp; branding</h3>
+        <p class="step-lead">Tell us who is making the offer and optionally add your logo for the letterhead.</p>
+        <div class="grid">
+          <label>
+            <span>Offer Type</span>
+            <select [(ngModel)]="formData.type" (ngModelChange)="persistDraft()">
+              <option value="FULL_TIME">Full Time</option>
+              <option value="INTERN">Intern</option>
+              <option value="CONTRACT">Contract</option>
+            </select>
+          </label>
+
+          <label class="logo-field">
+            <span>Company logo</span>
+            <input type="file" accept="image/*" (change)="onLogoSelected($event)" />
+            @if (formData.companyLogoDataUrl) {
+              <div class="logo-preview-row">
+                <img [src]="formData.companyLogoDataUrl" alt="Logo preview" class="logo-thumb" />
+                <button type="button" class="ghost-btn" (click)="clearLogo()">Remove logo</button>
+              </div>
+            }
+          </label>
+
+          <label>
+            <span>Company Name <span class="required">*</span></span>
+            <input [(ngModel)]="formData.companyName" (ngModelChange)="persistDraft()" placeholder="Company Name" />
+          </label>
+
+          <label>
+            <span>Company Address</span>
+            <input [(ngModel)]="formData.companyAddress" (ngModelChange)="persistDraft()" placeholder="Company Address" />
+          </label>
+
+          <label>
+            <span>HR Name</span>
+            <input [(ngModel)]="formData.hrName" (ngModelChange)="persistDraft()" placeholder="HR Name" />
+          </label>
+
+          <label>
+            <span>HR Designation</span>
+            <input [(ngModel)]="formData.hrDesignation" (ngModelChange)="persistDraft()" placeholder="HR Designation" />
+          </label>
+
+          <label>
+            <span>Company Email</span>
+            <input [(ngModel)]="formData.companyEmail" (ngModelChange)="persistDraft()" placeholder="Company Email" type="email" />
+          </label>
+
+          <label>
+            <span>Company Phone</span>
+            <input [(ngModel)]="formData.companyPhone" (ngModelChange)="persistDraft()" placeholder="Company Phone" />
+          </label>
+        </div>
+      </div>
+    }
+
+    @if (currentStep === 2) {
+      <div class="step-panel">
+        <h3 class="step-heading">Candidate &amp; role</h3>
+        <p class="step-lead">Capture who is receiving the offer and how they fit into the organisation.</p>
+        <div class="grid">
+          <label>
+            <span>Candidate Name <span class="required">*</span></span>
+            <input [(ngModel)]="formData.candidateName" (ngModelChange)="persistDraft()" placeholder="Candidate Name" />
+          </label>
+
+          <label>
+            <span>Designation <span class="required">*</span></span>
+            <input [(ngModel)]="formData.designation" (ngModelChange)="persistDraft()" placeholder="Designation" />
+          </label>
+
+          <label>
+            <span>Department</span>
+            <input [(ngModel)]="formData.department" (ngModelChange)="persistDraft()" placeholder="Department" />
+          </label>
+
+          <label>
+            <span>Reporting Manager</span>
+            <input [(ngModel)]="formData.reportingManager" (ngModelChange)="persistDraft()" placeholder="Reporting Manager" />
+          </label>
+
+          <label>
+            <span>Candidate Address</span>
+            <input [(ngModel)]="formData.candidateAddress" (ngModelChange)="persistDraft()" placeholder="Candidate Address" />
+          </label>
+
+          <label>
+            <span>Candidate Email</span>
+            <input [(ngModel)]="formData.candidateEmail" (ngModelChange)="persistDraft()" placeholder="Candidate Email" type="email" />
+          </label>
+
+          <label>
+            <span>Candidate Phone</span>
+            <input [(ngModel)]="formData.candidatePhone" (ngModelChange)="persistDraft()" placeholder="Candidate Phone" />
+          </label>
+        </div>
+      </div>
+    }
+
+    @if (currentStep === 3) {
+      <div class="step-panel">
+        <h3 class="step-heading">Dates &amp; work arrangement</h3>
+        <p class="step-lead">Align timelines and practical ways of working.</p>
+        <div class="grid">
+          <label>
+            <span>Offer Date <span class="required">*</span></span>
+            <input [(ngModel)]="formData.offerDate" (ngModelChange)="persistDraft()" type="date" />
+          </label>
+
+          <label>
+            <span>Joining Date <span class="required">*</span></span>
+            <input [(ngModel)]="formData.joiningDate" (ngModelChange)="persistDraft()" type="date" />
+          </label>
+
+          <label>
+            <span>Location <span class="required">*</span></span>
+            <input [(ngModel)]="formData.location" (ngModelChange)="persistDraft()" placeholder="Work Location" />
+          </label>
+
+          <label>
+            <span>Notice Period</span>
+            <input [(ngModel)]="formData.noticePeriod" (ngModelChange)="persistDraft()" placeholder="e.g. 30 days" />
+          </label>
+
+          <label>
+            <span>Work Mode</span>
+            <select [(ngModel)]="formData.workMode" (ngModelChange)="persistDraft()">
+              <option value="Office">Office</option>
+              <option value="Hybrid">Hybrid</option>
+              <option value="Remote">Remote</option>
+            </select>
+          </label>
+
+          @if (formData.type === 'INTERN') {
+            <label class="span-2">
+              <span>Internship duration</span>
+              <input
+                [(ngModel)]="formData.probationPeriod"
+                (ngModelChange)="persistDraft()"
+                placeholder="e.g. 6 months or 26 weeks"
+              />
+            </label>
+          }
+        </div>
+      </div>
+    }
+
+    @if (currentStep === 4) {
+      <div class="step-panel">
+        <h3 class="step-heading">Compensation &amp; benefits</h3>
+        <p class="step-lead">Provide at least one of Annual CTC or Monthly Gross so payroll reads consistently.</p>
+        <div class="grid">
+          <label>
+            <span>Annual CTC</span>
+            <input
+              [(ngModel)]="formData.annualCtc"
+              (input)="sanitizeNumericField('annualCtc', $event)"
+              inputmode="decimal"
+              type="text"
+              placeholder="Annual CTC"
+            />
+          </label>
+
+          <label>
+            <span>Monthly Gross</span>
+            <input
+              [(ngModel)]="formData.monthlyGross"
+              (input)="sanitizeNumericField('monthlyGross', $event)"
+              inputmode="decimal"
+              type="text"
+              placeholder="Monthly Gross"
+            />
+          </label>
+
+          <label>
+            <span>Bonus</span>
+            <input [(ngModel)]="formData.bonus" (input)="sanitizeNumericField('bonus', $event)" inputmode="decimal" type="text" placeholder="Bonus" />
+          </label>
+
+          <label>
+            <span>Retention Bonus</span>
+            <input
+              [(ngModel)]="formData.retentionBonus"
+              (input)="sanitizeNumericField('retentionBonus', $event)"
+              inputmode="decimal"
+              type="text"
+              placeholder="Retention Bonus"
+            />
+          </label>
+
+          <label class="span-2">
+            <span>Benefits</span>
+            <input [(ngModel)]="formData.benefits" (ngModelChange)="persistDraft()" placeholder="Insurance, allowances, ESOP, etc." />
+          </label>
+        </div>
+      </div>
+    }
+
+    @if (currentStep === 5) {
+      <div class="step-panel">
+        <h3 class="step-heading">Clauses</h3>
+        <p class="step-lead">Choose the boilerplate sections to embed. You can still fine-tune wording after generation.</p>
+        <div class="clause-grid">
+          <label><span><input type="checkbox" [(ngModel)]="formData.includeProbationClause" (ngModelChange)="persistDraft()" /> Include Probation Clause</span></label>
+          <label><span><input type="checkbox" [(ngModel)]="formData.includeNdaClause" (ngModelChange)="persistDraft()" /> Include NDA Clause</span></label>
+          <label><span><input type="checkbox" [(ngModel)]="formData.includeConfidentialityClause" (ngModelChange)="persistDraft()" /> Include Confidentiality Clause</span></label>
+          <label><span><input type="checkbox" [(ngModel)]="formData.includeTerminationClause" (ngModelChange)="persistDraft()" /> Include Termination Clause</span></label>
+          <label><span><input type="checkbox" [(ngModel)]="formData.includeRemoteClause" (ngModelChange)="persistDraft()" /> Include Remote Work Clause</span></label>
+        </div>
+      </div>
+    }
+
+      <footer class="step-footer">
+        <button type="button" class="ghost-btn" (click)="goBack()">{{ backActionLabel }}</button>
+        <button type="button" class="primary-btn" (click)="goForward()">{{ primaryActionLabel }}</button>
+      </footer>
+    </div>
+  </div>
+</section>

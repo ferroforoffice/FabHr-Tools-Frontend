@@ -1,0 +1,76 @@
+<section class="preview-shell">
+  <div class="toolbar">
+    <button type="button" (click)="backToForm()">Back to form</button>
+    <div class="toolbar-right">
+      @if (previewHtml) {
+        <button type="button" class="ghost-btn" (click)="toggleEditMode()">
+          {{ editMode ? 'Preview layout' : 'Edit letter HTML' }}
+        </button>
+      }
+      <button type="button" class="primary-btn" [disabled]="!previewHtml" (click)="printOrSavePdf()">
+        Print / Save PDF
+      </button>
+    </div>
+  </div>
+
+  @if (response) {
+    <div class="status-grid">
+      <div class="status-card">
+        <h3>Missing Fields</h3>
+        @if (!response.missingFields.length) {
+          <p>None</p>
+        } @else {
+          <ul>
+            @for (item of response.missingFields; track item) {
+              <li>{{ item }}</li>
+            }
+          </ul>
+        }
+      </div>
+
+      <div class="status-card">
+        <h3>Warnings</h3>
+        @if (!response.warnings.length) {
+          <p>None</p>
+        } @else {
+          <ul>
+            @for (item of response.warnings; track item) {
+              <li>{{ item }}</li>
+            }
+          </ul>
+        }
+      </div>
+    </div>
+  }
+
+  @if (previewHtml && !editMode) {
+    <div class="pdf-view fade-preview">
+      <iframe title="Offer Letter Preview" [srcdoc]="safeLetterHtml"></iframe>
+    </div>
+  }
+
+  @if (previewHtml && editMode) {
+    <div class="editor-card fade-preview">
+      <label class="editor-label" for="offer-html-editor">Letter HTML (advanced)</label>
+      <textarea
+        id="offer-html-editor"
+        class="html-editor"
+        rows="22"
+        [(ngModel)]="previewHtml"
+        (ngModelChange)="refreshTrustedIframe()"
+        spellcheck="false"
+      ></textarea>
+      <p class="editor-hint">
+        Adjust headings, spacing, or clauses here. Switch back to <strong>Preview layout</strong> before printing if you want to
+        visually confirm pagination.
+      </p>
+    </div>
+  }
+
+  @if (!previewHtml) {
+    <div class="empty-state">
+      <p>No generated offer letter found. Complete the guided form and generate again.</p>
+      <button type="button" class="primary-btn" (click)="backToForm()">Go to form</button>
+    </div>
+  }
+</section>

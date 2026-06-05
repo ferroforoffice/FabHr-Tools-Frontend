@@ -1,0 +1,147 @@
+<div
+  class="jd-modal"
+  role="dialog"
+  aria-labelledby="resume-import-title"
+  aria-modal="true"
+  (click)="close()"
+  (wheel)="onModalWheel($event)"
+>
+  <div class="jd-modal__box" (click)="$event.stopPropagation()">
+    <header class="jd-modal__head">
+      <h3 id="resume-import-title">
+        @if (mode() === 'create') {
+          Import resume
+        } @else {
+          Fill from uploaded resume
+        }
+      </h3>
+      <button type="button" class="jd-modal__close rb-icon-btn" aria-label="Close" (click)="close()">
+        <svg class="rb-icon rb-icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+    </header>
+
+    <p class="jd-modal__lead">
+      @if (mode() === 'create') {
+        Upload your existing resume or paste its text. We’ll extract your details and open them in the editor.
+      } @else {
+        Upload or paste your resume to replace the current content in the editor and preview. Fields are filled automatically.
+      }
+    </p>
+
+    @if (mode() === 'create' && templates().length) {
+      <label class="jd-modal__label jd-modal__template-pick">
+        Template
+        <select class="jd-modal__input" [(ngModel)]="layoutKey" [disabled]="submitting()">
+          @for (t of templates(); track t.id) {
+            <option [value]="t.layoutKey">{{ t.name }}</option>
+          }
+        </select>
+      </label>
+    }
+
+    <div class="jd-modal__tabs" role="tablist">
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="tab() === 'file'"
+        [class.jd-modal__tab--active]="tab() === 'file'"
+        (click)="setTab('file')"
+      >
+        Upload file
+      </button>
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="tab() === 'paste'"
+        [class.jd-modal__tab--active]="tab() === 'paste'"
+        (click)="setTab('paste')"
+      >
+        Paste text
+      </button>
+    </div>
+
+    <div class="jd-modal__panel">
+      @switch (tab()) {
+        @case ('file') {
+          <label class="jd-modal__drop">
+            <input
+              type="file"
+              accept=".txt,.pdf,.doc,.docx,text/plain"
+              hidden
+              [disabled]="submitting()"
+              (change)="onFileSelected($event)"
+            />
+            <svg class="rb-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+            </svg>
+            <span>Choose resume file</span>
+            <span class="jd-modal__hint">.txt works best; .pdf and .docx depend on readable text in the file</span>
+          </label>
+          @if (selectedFileName) {
+            <div class="jd-modal__file-row">
+              <span>{{ selectedFileName }}</span>
+              <button type="button" class="rb-btn-ghost rb-btn-ghost--sm" (click)="clearFile()">Remove</button>
+            </div>
+          }
+        }
+        @case ('paste') {
+          <label class="jd-modal__label">
+            Resume text
+            <textarea
+              class="jd-modal__textarea"
+              rows="12"
+              placeholder="Paste your full resume — contact info, summary, experience, education, skills…"
+              [(ngModel)]="pasteText"
+              [disabled]="submitting()"
+            ></textarea>
+          </label>
+          <p class="jd-modal__hint">At least 80 characters. Copy from Word, PDF, or LinkedIn export for best results.</p>
+        }
+      }
+    </div>
+
+    @if (error()) {
+      <p class="jd-modal__error" role="alert">{{ error() }}</p>
+    }
+
+    <footer class="jd-modal__foot">
+      <button
+        type="button"
+        class="rb-btn-ghost rb-btn-ghost--sm"
+        [disabled]="submitting()"
+        (click)="close()"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        class="rb-btn-primary rb-btn-icon-label jd-modal__submit"
+        [disabled]="!canSubmit()"
+        (click)="submit()"
+      >
+        @if (submitting()) {
+          <span class="jd-modal__spinner" aria-hidden="true"></span>
+          Extracting…
+        } @else {
+          <svg class="rb-icon rb-icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M7 10l5 5 5-5M12 15V3"
+            />
+          </svg>
+          @if (mode() === 'create') {
+            Import & open editor
+          } @else {
+            Fill editor
+          }
+        }
+      </button>
+    </footer>
+  </div>
+</div>

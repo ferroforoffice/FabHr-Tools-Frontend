@@ -1,0 +1,208 @@
+@use '../../styles/resume-shared' as *;
+
+.jd-modal__template-pick {
+  margin-bottom: 1rem;
+}
+
+.jd-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 210;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(2px);
+}
+
+.jd-modal__box {
+  width: min(560px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--bg-color-white);
+  border-radius: 14px;
+  box-shadow: 0 24px 48px rgba(26, 58, 95, 0.18);
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.jd-modal__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.35rem;
+
+  h3 {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--heading-text-color);
+  }
+}
+
+.jd-modal__lead {
+  margin: 0 0 1rem;
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+  line-height: 1.45;
+}
+
+.jd-modal__tabs {
+  display: flex;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+  padding: 0.25rem;
+  background: var(--surface-subtle);
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+}
+
+.jd-modal__tabs button {
+  flex: 1;
+  padding: 0.5rem 0.65rem;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+
+  &.jd-modal__tab--active {
+    background: var(--bg-color-white);
+    color: var(--royal-blue-text-color);
+    box-shadow: 0 1px 4px rgba(26, 58, 95, 0.08);
+  }
+}
+
+.jd-modal__panel {
+  min-height: 200px;
+}
+
+.jd-modal__label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--body-text-color);
+}
+
+.jd-modal__textarea,
+.jd-modal__input {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border-grey-color);
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  font-family: inherit;
+  line-height: 1.5;
+  resize: vertical;
+  background: var(--bg-color-white);
+  color: var(--body-text-color);
+
+  &:focus {
+    outline: 2px solid var(--royal-blue-text-color);
+    outline-offset: 1px;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+
+.jd-modal__textarea {
+  min-height: 220px;
+}
+
+.jd-modal__drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 200px;
+  padding: 1.5rem;
+  border: 2px dashed var(--border-grey-color);
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: center;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--royal-blue-text-color);
+  transition: border-color 0.15s ease, background 0.15s ease;
+
+  &:hover {
+    border-color: var(--royal-blue-text-color);
+    background: var(--surface-subtle);
+  }
+}
+
+.jd-modal__file-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  background: var(--surface-subtle);
+  font-size: 0.8125rem;
+}
+
+.jd-modal__hint {
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+  line-height: 1.4;
+}
+
+.jd-modal__error {
+  margin: 0.75rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  background: rgba(220, 38, 38, 0.08);
+  color: #b91c1c;
+  font-size: 0.8125rem;
+}
+
+.jd-modal__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-subtle);
+
+  .rb-btn-ghost,
+  .rb-btn-primary {
+    min-height: 2.125rem;
+  }
+
+  .rb-btn-primary.jd-modal__submit {
+    min-width: 10.5rem;
+    justify-content: center;
+  }
+}
+
+.jd-modal__spinner {
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: var(--btn-primary-text-color);
+  border-radius: 50%;
+  animation: resume-import-spin 0.7s linear infinite;
+}
+
+@keyframes resume-import-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

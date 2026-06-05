@@ -1,0 +1,41 @@
+<section class="disclaimer-shell">
+  <div class="card fade-in-up">
+    <h1>Important notice</h1>
+    <p class="lead">
+      Before you continue, please read the following disclaimer regarding this tool.
+    </p>
+
+    <div class="disclaimer-body">
+      <p>
+        This Offer Letter Generator is provided as a convenience tool only. We are <strong>not</strong> affiliated with,
+        endorsed by, or partnered with any government authority, regulatory body, payroll provider, or third-party HR platform
+        unless expressly stated in writing by your organisation.
+      </p>
+      <p>
+        Generated letters do <strong>not</strong> constitute legal advice. You are responsible for reviewing all content,
+        ensuring compliance with applicable labour laws in your jurisdiction, and obtaining approval from qualified legal or HR
+        counsel where appropriate.
+      </p>
+      <p>
+        Your organisation remains solely responsible for the accuracy of data entered, template wording, and any offer issued to
+        candidates.
+      </p>
+    </div>
+
+    <label class="ack-row">
+      <input type="checkbox" [checked]="acknowledged" (change)="onAckChange($event)" />
+      <span>I have read and understood this disclaimer.</span>
+    </label>
+
+    <div class="actions">
+      <button
+        type="button"
+        class="primary-btn"
+        [disabled]="!acknowledged"
+        (click)="continueToApp()"
+      >
+        Continue to Offer Letter Generator
+      </button>
+    </div>
+  </div>
+</section>

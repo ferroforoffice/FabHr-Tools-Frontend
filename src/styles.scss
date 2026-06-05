@@ -1,1 +1,76 @@
-/* You can add global styles to this file, and also import other style files */
+/* FabHR-aligned global theme tokens */
+:root {
+  --royal-blue-bg-color: #1a3a5f;
+  --royal-blue-text-color: #1a3a5f;
+  --body-bg-color: #f3f4f6;
+  --body-text-color: #374151;
+  --bg-primary-color: #60a5fa;
+  --btn-primary-bg-color: #1a3a5f;
+  --btn-primary-text-color: #ffffff;
+  --btn-blue-bg-color: #343c7b;
+  --btn-blue-text-color: #ffffff;
+  --border-grey-color: #cccccc;
+  --bg-color-white: #ffffff;
+  --input-bg: #ffffff;
+  --input-color: #1f2937;
+  --muted-foreground: #6b7280;
+  --surface-subtle: #f9fafb;
+  --progress-track-bg: #e5e7eb;
+  --border-subtle: #ececec;
+  --ghost-btn-bg: #ffffff;
+  --ghost-btn-hover-bg: #f9fafb;
+}
+
+/* toggled by DarkModeService — cascades to every route */
+:root.theme-dark {
+  color-scheme: dark;
+  --royal-blue-bg-color: #1e3a8a;
+  --royal-blue-text-color: #93c5fd;
+  --body-bg-color: #111827;
+  --body-text-color: #e5e7eb;
+  --bg-primary-color: #818cf8;
+  --btn-primary-bg-color: #3b82f6;
+  --btn-primary-text-color: #ffffff;
+  --btn-blue-bg-color: #2563eb;
+  --border-grey-color: #4b5563;
+  --bg-color-white: #1f2937;
+  --input-bg: #374151;
+  --input-color: #f9fafb;
+  --muted-foreground: #9ca3af;
+  --surface-subtle: #374151;
+  --progress-track-bg: #4b5563;
+  --border-subtle: #4b5563;
+  --ghost-btn-bg: #374151;
+  --ghost-btn-hover-bg: #4b5563;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--body-bg-color);
+  color: var(--body-text-color);
+  font-family: "Inter", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+@media print {
+  app-site-header,
+  .fabhr-footer {
+    display: none !important;
+  }
+
+  html,
+  body,
+  .app-shell,
+  .shell-main {
+    background: #fff !important;
+    min-height: auto;
+    height: auto !important;
+    overflow: visible !important;
+  }
+}

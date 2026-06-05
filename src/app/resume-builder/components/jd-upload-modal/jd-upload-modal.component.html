@@ -1,0 +1,147 @@
+<div
+  class="jd-modal"
+  role="dialog"
+  aria-labelledby="jd-modal-title"
+  aria-modal="true"
+  (click)="close()"
+  (wheel)="onModalWheel($event)"
+>
+  <div class="jd-modal__box" (click)="$event.stopPropagation()">
+    <header class="jd-modal__head">
+      <h3 id="jd-modal-title">Add job description</h3>
+      <button type="button" class="jd-modal__close rb-icon-btn" aria-label="Close" (click)="close()">
+        <svg class="rb-icon rb-icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+    </header>
+
+    <p class="jd-modal__lead">
+      Paste the posting, upload a file, or import from a job URL. We’ll analyze keywords for ATS matching.
+    </p>
+
+    <div class="jd-modal__tabs" role="tablist">
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="tab() === 'paste'"
+        [class.jd-modal__tab--active]="tab() === 'paste'"
+        (click)="setTab('paste')"
+      >
+        Paste text
+      </button>
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="tab() === 'file'"
+        [class.jd-modal__tab--active]="tab() === 'file'"
+        (click)="setTab('file')"
+      >
+        Upload file
+      </button>
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="tab() === 'url'"
+        [class.jd-modal__tab--active]="tab() === 'url'"
+        (click)="setTab('url')"
+      >
+        Job URL
+      </button>
+    </div>
+
+    <div class="jd-modal__panel">
+      @switch (tab()) {
+        @case ('paste') {
+          <label class="jd-modal__label">
+            Job description
+            <textarea
+              class="jd-modal__textarea"
+              rows="12"
+              placeholder="Paste the full job posting here — responsibilities, requirements, skills…"
+              [(ngModel)]="pasteText"
+              [disabled]="submitting()"
+            ></textarea>
+          </label>
+          <p class="jd-modal__hint">At least a few sentences (40+ characters) for useful ATS analysis.</p>
+        }
+        @case ('file') {
+          <label class="jd-modal__drop">
+            <input
+              type="file"
+              accept=".txt,.pdf,.doc,.docx,text/plain"
+              hidden
+              [disabled]="submitting()"
+              (change)="onFileSelected($event)"
+            />
+            <svg class="rb-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+            </svg>
+            <span>Choose file or drag here</span>
+            <span class="jd-modal__hint">.txt, .pdf, .doc, .docx</span>
+          </label>
+          @if (selectedFileName) {
+            <div class="jd-modal__file-row">
+              <span>{{ selectedFileName }}</span>
+              <button type="button" class="rb-btn-ghost rb-btn-ghost--sm" (click)="clearFile()">Remove</button>
+            </div>
+          }
+        }
+        @case ('url') {
+          <label class="jd-modal__label">
+            Job posting URL
+            <input
+              type="url"
+              class="jd-modal__input"
+              placeholder="https://www.linkedin.com/jobs/view/…"
+              [(ngModel)]="jobUrl"
+              [disabled]="submitting()"
+            />
+          </label>
+          <p class="jd-modal__hint">
+            Works for public job pages. LinkedIn and other sites often block automated import — if fetch fails, use
+            <strong>Paste text</strong> instead.
+          </p>
+        }
+      }
+    </div>
+
+    @if (error()) {
+      <p class="jd-modal__error" role="alert">{{ error() }}</p>
+    }
+
+    <footer class="jd-modal__foot">
+      <button
+        type="button"
+        class="rb-btn-ghost rb-btn-ghost--sm"
+        [disabled]="submitting()"
+        (click)="close()"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        class="rb-btn-primary rb-btn-icon-label jd-modal__submit"
+        [disabled]="!canSubmit()"
+        (click)="submit()"
+      >
+        @if (submitting()) {
+          <span class="jd-modal__spinner" aria-hidden="true"></span>
+          Adding…
+        } @else {
+          <svg class="rb-icon rb-icon--sm" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M9 19V6M15 19v-8M21 19V10M3 19h18"
+            />
+          </svg>
+          Add & analyze ATS
+        }
+      </button>
+    </footer>
+  </div>
+</div>

@@ -1,0 +1,112 @@
+/* Landing hero — navbar lives in app shell (app-site-header) */
+:host {
+  display: block;
+  --fabhr-navy: #1a3a5f;
+  --fabhr-navy-deep: #142d4a;
+  --fabhr-text: #4a4a4a;
+  --fabhr-muted: #6b7280;
+  --fabhr-border: #e8eaef;
+  --fabhr-bg: #ffffff;
+  --fabhr-hero-bg: linear-gradient(180deg, #fafbfc 0%, #f0f2f5 45%, #eceef2 100%);
+}
+
+:host-context(.theme-dark) {
+  --fabhr-text: #e5e7eb;
+  --fabhr-muted: #9ca3af;
+  --fabhr-border: #374151;
+  --fabhr-bg: #111827;
+  --fabhr-hero-bg: linear-gradient(180deg, #1f2937 0%, #111827 100%);
+}
+
+.fabhr-page {
+  min-height: calc(100vh - 1px);
+  display: flex;
+  flex-direction: column;
+  background: var(--fabhr-bg);
+  color: var(--fabhr-text);
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+}
+
+.hero {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(2rem, 6vw, 4rem) 1.25rem 4rem;
+  background: var(--fabhr-hero-bg);
+}
+
+.hero__inner {
+  max-width: 720px;
+  text-align: center;
+}
+
+.hero__title {
+  margin: 0 0 1rem;
+  font-size: clamp(1.85rem, 4.5vw, 2.65rem);
+  font-weight: 800;
+  color: var(--fabhr-navy);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+:host-context(.theme-dark) .hero__title {
+  color: #f8fafc;
+}
+
+.hero__text {
+  margin: 0 0 1.75rem;
+  font-size: clamp(0.95rem, 1.8vw, 1.1rem);
+  line-height: 1.7;
+  color: var(--fabhr-text);
+}
+
+.hero__text strong {
+  color: var(--fabhr-navy);
+  font-weight: 700;
+}
+
+:host-context(.theme-dark) .hero__text strong {
+  color: #93c5fd;
+}
+
+.hero__cta {
+  padding: 0.65rem 1.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--fabhr-navy);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.hero__cta:hover {
+  background: var(--fabhr-navy-deep);
+  box-shadow: 0 10px 24px rgba(26, 58, 95, 0.28);
+  transform: translateY(-2px);
+}
+
+:host-context(.theme-dark) .hero__cta {
+  background: #3b82f6;
+}
+
+:host-context(.theme-dark) .hero__cta:hover {
+  background: #2563eb;
+}
+
+.fade-in-up {
+  animation: fadeInUp 0.55s ease-out;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

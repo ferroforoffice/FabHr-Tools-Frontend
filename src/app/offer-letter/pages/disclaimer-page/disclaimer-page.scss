@@ -1,0 +1,99 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: var(--body-bg-color);
+  color: var(--body-text-color);
+  padding: 2rem 1rem;
+}
+
+.disclaimer-shell {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.card {
+  background: var(--bg-color-white);
+  border: 1px solid var(--border-grey-color);
+  border-radius: 12px;
+  padding: 1.75rem;
+  box-shadow: 0 4px 24px rgba(37, 50, 117, 0.1);
+}
+
+h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.5rem;
+  color: var(--royal-blue-text-color);
+}
+
+.lead {
+  margin: 0 0 1.25rem;
+  color: var(--body-text-color);
+  font-size: 0.98rem;
+}
+
+.disclaimer-body {
+  border-left: 4px solid var(--bg-primary-color);
+  padding-left: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.disclaimer-body p {
+  margin: 0 0 0.85rem;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
+
+.disclaimer-body p:last-child {
+  margin-bottom: 0;
+}
+
+.ack-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  cursor: pointer;
+  font-size: 0.95rem;
+  margin-bottom: 1.25rem;
+}
+
+.ack-row input {
+  margin-top: 0.2rem;
+  flex-shrink: 0;
+}
+
+.actions .primary-btn {
+  width: 100%;
+  border: none;
+  background: var(--btn-primary-bg-color);
+  color: #fff;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.actions .primary-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.actions .primary-btn:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+.fade-in-up {
+  animation: fadeInUp 480ms ease-out;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

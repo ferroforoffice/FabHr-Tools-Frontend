@@ -1,0 +1,48 @@
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--body-bg-color);
+}
+
+.shell-container {
+  width: min(1170px, calc(100% - 2rem));
+  margin: 0 auto;
+}
+
+.shell-main {
+  flex: 1;
+  background: var(--body-bg-color);
+}
+
+.fabhr-footer {
+  background: var(--bg-color-white);
+  border-top: 1px solid var(--border-grey-color);
+  padding: 0.85rem 0;
+}
+
+.fabhr-footer .shell-container {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.fabhr-footer p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--body-text-color);
+}
+
+.footer-actions {
+  display: flex;
+  gap: 0.8rem;
+}
+
+.footer-actions a {
+  color: var(--btn-primary-bg-color);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+}

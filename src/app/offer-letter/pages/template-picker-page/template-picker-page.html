@@ -1,0 +1,42 @@
+<section class="picker-shell">
+  <div class="picker-inner fade-in-up">
+    <header class="picker-header">
+      <p class="picker-eyebrow">Offer letter</p>
+      <h1>Choose a layout</h1>
+      <p class="picker-lead">
+        Layouts are built in the app for consistency and print quality. Employment type (full-time, intern, contract) is chosen later in the form.
+      </p>
+    </header>
+
+    <ul class="layout-grid" role="list">
+      @for (layout of layouts; track layout.id) {
+        <li>
+          <button
+            type="button"
+            class="layout-card"
+            (click)="selectLayout(layout.id)"
+            [attr.aria-label]="layout.title + '. ' + layout.description + ' Select to use this layout.'"
+          >
+            <span class="layout-card__title">{{ layout.title }}</span>
+            <span class="layout-card__thumb-wrap">
+              <img
+                class="layout-card__thumb"
+                [src]="layout.thumbnailSrc"
+                alt=""
+                width="320"
+                height="180"
+                loading="lazy"
+                decoding="async"
+              />
+            </span>
+            <span class="layout-card__cta">Use this layout →</span>
+          </button>
+        </li>
+      }
+    </ul>
+
+    <p class="picker-footer">
+      <button type="button" class="link-back" (click)="back()">← Back to welcome</button>
+    </p>
+  </div>
+</section>
