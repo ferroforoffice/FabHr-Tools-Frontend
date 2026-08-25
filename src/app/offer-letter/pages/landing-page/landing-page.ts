@@ -11,6 +11,6 @@ export class LandingPage {
   constructor(private router: Router) {}
 
   goToTools(): void {
-    void this.router.navigate(['/templates']);
+    void this.router.navigate(['/hr-compliance']);
   }
 }

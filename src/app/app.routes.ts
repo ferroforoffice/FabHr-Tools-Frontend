@@ -4,6 +4,7 @@ import { FormPage } from './offer-letter/pages/form-page/form-page';
 import { LandingPage } from './offer-letter/pages/landing-page/landing-page';
 import { PreviewPage } from './offer-letter/pages/preview-page/preview-page';
 import { TemplatePickerPage } from './offer-letter/pages/template-picker-page/template-picker-page';
+import { HrCompliance } from './features/hr-compliance/hr-compliance';
 
 export const routes: Routes = [
   { path: '', component: DisclaimerPage },
@@ -33,5 +34,13 @@ export const routes: Routes = [
       import('./resume-builder/pages/editor-page/editor-page').then(
         (m) => m.ResumeEditorPage
       ),
+  },
+
+  /* HR Compliance + Salary (merged from HRCompliance) */
+  { path: 'hr-compliance', component: HrCompliance },
+  {
+    path: 'salary',
+    loadComponent: () =>
+      import('./features/salary/salary.component').then((m) => m.SalaryComponent),
   },
 ];

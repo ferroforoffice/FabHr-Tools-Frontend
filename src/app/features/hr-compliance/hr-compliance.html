@@ -1,0 +1,268 @@
+<div class="page-shell">
+  <main class="page-body">
+    <section class="canvas" [class.canvas-audit]="currentView === 'audit'">
+      <ng-container [ngSwitch]="currentView">
+        <div *ngSwitchCase="'assessment'" class="assessment-panel">
+          <div class="assessment-card">
+            <div class="card-icon">🛡</div>
+            <h2>Start HR Assessment</h2>
+            <p>
+              Answer a series of targeted compliance questions to generate a comprehensive risk
+              dashboard and system audit.
+            </p>
+            <button class="proceed-btn" type="button" (click)="proceedToDetails()">
+              Proceed to Details <span>→</span>
+            </button>
+          </div>
+        </div>
+
+        <div *ngSwitchCase="'details'" class="details-panel">
+          <div class="details-card">
+            <div class="details-head">
+              <div class="details-icon">📋</div>
+              <div>
+                <h2>Audit Configuration</h2>
+                <p>Please provide your business context to tailor the compliance review.</p>
+              </div>
+            </div>
+
+            <div class="group">
+              <h3>Company Information</h3>
+              <div class="grid two-col">
+                <label>
+                  <span>Company Name *</span>
+                  <input type="text" placeholder="Enter company name" [(ngModel)]="formData.companyName" />
+                </label>
+                <label>
+                  <span>Industry Type *</span>
+                  <select [(ngModel)]="formData.industryType">
+                    <option value="">Select industry</option>
+                    <option *ngFor="let option of industryOptions" [value]="option">{{ option }}</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Company Size *</span>
+                  <select [(ngModel)]="formData.companySize">
+                    <option value="">Select size</option>
+                    <option *ngFor="let option of companySizeOptions" [value]="option">{{ option }}</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Location *</span>
+                  <input type="text" placeholder="City, state" [(ngModel)]="formData.location" />
+                </label>
+              </div>
+            </div>
+
+            <div class="group">
+              <h3>Compliance Context</h3>
+              <div class="grid two-col">
+                <label>
+                  <span>Number of Employees *</span>
+                  <input type="text" placeholder="Head count" [(ngModel)]="formData.employeeCount" />
+                </label>
+                <label>
+                  <span>Business Type *</span>
+                  <select [(ngModel)]="formData.businessType">
+                    <option value="">Select type</option>
+                    <option *ngFor="let option of businessTypeOptions" [value]="option">{{ option }}</option>
+                  </select>
+                </label>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-item">
+                  <span>Dedicated HR Department?</span>
+                  <button
+                    class="toggle-chip"
+                    [class.active]="formData.dedicatedHr === 'YES'"
+                    type="button"
+                    (click)="formData.dedicatedHr = 'YES'"
+                  >
+                    Yes
+                  </button>
+                  <button
+                    class="toggle-chip"
+                    [class.active]="formData.dedicatedHr === 'NO'"
+                    type="button"
+                    (click)="formData.dedicatedHr = 'NO'"
+                  >
+                    No
+                  </button>
+                </div>
+                <div class="toggle-item">
+                  <span>Use Payroll Software?</span>
+                  <button
+                    class="toggle-chip"
+                    [class.active]="formData.payrollSoftware === 'YES'"
+                    type="button"
+                    (click)="formData.payrollSoftware = 'YES'"
+                  >
+                    Yes
+                  </button>
+                  <button
+                    class="toggle-chip"
+                    [class.active]="formData.payrollSoftware === 'NO'"
+                    type="button"
+                    (click)="formData.payrollSoftware = 'NO'"
+                  >
+                    No
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="group">
+              <h3>Contact Details</h3>
+              <div class="grid three-col">
+                <label>
+                  <span>Full Name *</span>
+                  <input type="text" placeholder="Your name" [(ngModel)]="formData.fullName" />
+                </label>
+                <label>
+                  <span>Email Address *</span>
+                  <input type="email" placeholder="work@company.com" [(ngModel)]="formData.email" />
+                </label>
+                <label>
+                  <span>Phone Number</span>
+                  <input type="text" placeholder="(optional)" [(ngModel)]="formData.phone" />
+                </label>
+              </div>
+            </div>
+
+            <div class="details-actions">
+              <button class="back-btn" type="button" (click)="goBackToAssessment()">Back</button>
+              <button class="start-btn" type="button" [disabled]="!canStartAudit" (click)="startAudit()">
+                Start Audit →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div *ngSwitchCase="'audit'" class="audit-panel">
+          <div class="audit-meta">
+            <div>
+              <div class="audit-heading">Compliance Audit</div>
+              <div class="audit-sub">
+                Audit in Progress -
+                <span>{{ currentSection.title }}</span>
+              </div>
+            </div>
+
+          </div>
+          <div class="audit-progress-wrap">
+            <div class="section-timer-track" aria-label="Overall audit progress">
+              <div class="section-timer-fill" [style.width.%]="overallQuestionProgressPercent"></div>
+            </div>
+            <div class="audit-progress-meta">
+              <span>Overall progress</span>
+              <strong>{{ overallQuestionProgressPercent }}%</strong>
+            </div>
+          </div>
+
+          <div class="question-shell">
+            <div class="section-card">
+              <div>
+                <small>Section {{ currentSectionIndex + 1 }} of {{ sections.length }}</small>
+                <h3>{{ currentSection.title }}</h3>
+              </div>
+              <button class="cancel-btn" type="button" (click)="onCancelAuditClicked()">Cancel Audit</button>
+            </div>
+
+            <div class="question-card" *ngFor="let question of currentSection.questions; let i = index">
+              <div class="question-title">
+                <span>{{ i + 1 }}</span>
+                <p>{{ question.text }}</p>
+              </div>
+              <div class="answer-row">
+                <button
+                  type="button"
+                  class="answer-btn"
+                  *ngFor="let option of options"
+                  [class.active]="isSelected(question.id, option.value)"
+                  (click)="selectAnswer(question.id, option.value)"
+                >
+                  {{ option.label }}
+                </button>
+              </div>
+            </div>
+
+            <div class="audit-actions">
+              <button class="prev-btn" type="button" (click)="previousSection()" [disabled]="currentSectionIndex === 0">
+                Previous Section
+              </button>
+              <button
+                *ngIf="isLastSection"
+                class="next-btn"
+                type="button"
+                (click)="onCompleteAuditClicked()"
+                [disabled]="!canCompleteAudit"
+              >
+                Complete Audit ✓
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div *ngSwitchCase="'report'" class="report-panel" id="report-content-to-export">
+          <app-hr-compliance-report
+            *ngIf="result"
+            [result]="result"
+            [reportNotice]="reportNotice"
+            [effectiveOverallScore]="effectiveOverallScore"
+            [effectiveRiskCategory]="effectiveRiskCategory"
+            [sectionsCount]="sections.length"
+            [companyName]="formData.companyName"
+            [industryType]="formData.industryType"
+            [businessType]="formData.businessType"
+            [location]="formData.location"
+            [employeeCount]="formData.employeeCount"
+            [effectiveSectionScores]="effectiveSectionScores"
+            [localSectionInsights]="localSectionInsights"
+            [sectionDetailsExpanded]="sectionDetailsExpanded"
+            [scoreRingStyle]="scoreRingStyle"
+            (viewFullReportClicked)="viewFullReport()"
+            (toggleSectionDetailsClicked)="toggleSectionDetails()"
+            (printClicked)="printReport()"
+            (exportClicked)="exportReportJson()"
+            (actionPlanClicked)="buildActionPlan()"
+            (primaryAssistClicked)="runPrimaryAssistAction()"
+            (secondaryAssistClicked)="runSecondaryAssistAction()"
+            (startNewAuditClicked)="restartAuditFlow()"
+          ></app-hr-compliance-report>
+        </div>
+      </ng-container>
+    </section>
+  </main>
+
+  <!-- Confirm Cancel Modal -->
+  <div *ngIf="showCancelConfirm" class="modal-overlay">
+    <div class="confirm-card">
+      <div class="confirm-icon warning">⚠️</div>
+      <h3>Cancel Audit?</h3>
+      <p>Are you sure you want to cancel the audit? All progress will be lost.</p>
+      <div class="confirm-actions">
+        <button class="secondary-btn" (click)="cancelCancelAudit()">No, Keep Auditing</button>
+        <button class="primary-btn danger" (click)="confirmCancelAudit()">Yes, Cancel Audit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Submit Modal -->
+  <div *ngIf="showSubmitConfirm" class="modal-overlay">
+    <div class="confirm-card">
+      <div class="confirm-icon success">✓</div>
+      <h3>Submit Audit?</h3>
+      <p>Are you sure you want to submit the audit? You won't be able to change your answers.</p>
+      <div class="confirm-actions">
+        <button class="secondary-btn" (click)="cancelSubmitAudit()">No, Review Again</button>
+        <button class="primary-btn success-btn" (click)="confirmSubmitAudit()">Yes, Submit Audit</button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="popupMessage" class="center-popup-overlay">
+    <div class="center-popup-content">
+      {{ popupMessage }}
+    </div>
+  </div>
+</div>

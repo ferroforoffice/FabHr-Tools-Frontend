@@ -1,0 +1,134 @@
+<div class="report-wrap">
+  <div class="report-head-card">
+    <div class="head-title-row">
+      <div class="report-icon">▦</div>
+      <div>
+        <h2>{{ reportTitle }}</h2>
+        <div class="meta-row">
+          <span>{{ employeeCount || '0' }} Employees</span>
+          <span>{{ industryType || 'Industry' }}</span>
+          <span>{{ businessType || 'Business Type' }}</span>
+          <span>{{ location || 'Location' }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="note-row">
+      <strong>Personalized Insight:</strong>
+      <span>
+        Based on your selected answers, your overall compliance profile is
+        <b>{{ riskFromScore(effectiveOverallScore) }} RISK</b>.
+      </span>
+    </div>
+  </div>
+
+  <div class="mini-stats">
+    <button class="mini-card" type="button" (click)="toggleCard('critical')" [class.active]="activeCard === 'critical'">
+      <strong class="red">{{ result.criticalWarnings.length }}</strong>
+      <small>Critical Warnings</small>
+    </button>
+    <button class="mini-card" type="button" (click)="toggleCard('missing')" [class.active]="activeCard === 'missing'">
+      <strong class="orange">{{ result.missingItems.length }}</strong>
+      <small>Missing Items</small>
+    </button>
+    <button class="mini-card" type="button" (click)="toggleCard('overall')" [class.active]="activeCard === 'overall'">
+      <strong class="blue">{{ effectiveOverallScore }}%</strong>
+      <small>Overall Score</small>
+    </button>
+    <button class="mini-card" type="button" (click)="toggleCard('sections')" [class.active]="activeCard === 'sections'">
+      <strong class="blue">{{ auditedSections }}</strong>
+      <small>Sections Audited</small>
+    </button>
+  </div>
+  <div class="card-details" *ngIf="activeCard">
+    <ng-container [ngSwitch]="activeCard">
+      <div *ngSwitchCase="'critical'">
+        <h4>Critical Warnings Details</h4>
+        <ul *ngIf="result.criticalWarnings.length; else noCritical">
+          <li *ngFor="let item of result.criticalWarnings">{{ item }}</li>
+        </ul>
+        <ng-template #noCritical><p>No critical warning found.</p></ng-template>
+      </div>
+      <div *ngSwitchCase="'missing'">
+        <h4>Missing Items Details</h4>
+        <ul *ngIf="result.missingItems.length; else noMissing">
+          <li *ngFor="let item of result.missingItems">{{ item }}</li>
+        </ul>
+        <ng-template #noMissing><p>No missing items found.</p></ng-template>
+      </div>
+      <div *ngSwitchCase="'overall'">
+        <h4>Overall Score Details</h4>
+        <p>Overall compliance score: <b>{{ effectiveOverallScore }}%</b></p>
+        <p>Risk category: <b>{{ riskFromScore(effectiveOverallScore) }}</b></p>
+      </div>
+      <div *ngSwitchCase="'sections'">
+        <h4>Sections Audited Details</h4>
+        <ul>
+          <li *ngFor="let row of effectiveSectionScores">{{ row.sectionName }} - {{ row.score ?? 0 }}%</li>
+        </ul>
+      </div>
+    </ng-container>
+  </div>
+
+  <div class="report-grid">
+    <div class="left-col">
+      <div class="panel">
+        <div class="panel-label">Overall Compliance</div>
+        <div class="ring-wrap">
+          <div class="ring" [style.background]="scoreRingStyle">
+            <div class="ring-inner">
+              <span>{{ effectiveOverallScore }}%</span>
+              <small>{{ riskFromScore(effectiveOverallScore) }} RISK</small>
+            </div>
+          </div>
+        </div>
+        <label class="disclaimer">
+          <input type="checkbox" #disclaimerCheckbox (change)="disclaimerAccepted = disclaimerCheckbox.checked" />
+          <span>I understand this report is indicative and does not constitute legal advice.</span>
+        </label>
+        <div class="inline-actions">
+          <button class="ghost-btn" type="button" [disabled]="!disclaimerAccepted" (click)="printClicked.emit()">Print</button>
+          <button class="ghost-btn" type="button" [disabled]="!disclaimerAccepted" (click)="exportClicked.emit()">Export Report</button>
+        </div>
+      </div>
+
+      <div class="panel action">
+        <div class="panel-label">Action Plan</div>
+        <button class="note-btn" type="button" (click)="actionPlanClicked.emit()">
+          All compliance recommendations fulfilled
+        </button>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="panel">
+        <div class="table-head">
+          <div class="panel-label">Section Wise Score</div>
+          <button class="link-btn" type="button" (click)="toggleSectionDetailsClicked.emit()">View Details</button>
+        </div>
+        <div class="row" *ngFor="let row of effectiveSectionScores">
+          <span>{{ row.sectionName }}</span>
+          <div class="row-right">
+            <strong>{{ row.score ?? 0 }}%</strong>
+            <em [class.high]="riskFromScore(row.score ?? 0) === 'HIGH'" [class.medium]="riskFromScore(row.score ?? 0) === 'MEDIUM'">
+              {{ riskFromScore(row.score ?? 0) }}
+            </em>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel cta-panel">
+        <div class="cta-text">
+          <h4>Need Expert Assist?</h4>
+          <p>Our platform can automate your payroll, policies, and employee records instantly.</p>
+        </div>
+        <div class="cta-actions">
+          <button class="ghost-btn" type="button" (click)="secondaryAssistClicked.emit()">Get Detailed Report</button>
+          <button class="primary-btn" type="button" (click)="primaryAssistClicked.emit()">Book Demo</button>
+        </div>
+      </div>
+      <div class="start-link">
+        <button class="link-btn" type="button" (click)="startNewAuditClicked.emit()">Start New Audit</button>
+      </div>
+    </div>
+  </div>
+</div>

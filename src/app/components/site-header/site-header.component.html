@@ -1,7 +1,7 @@
 <header class="site-header">
   <div class="site-header__inner">
     <a routerLink="/welcome" class="brand" (click)="closeMobileNav()">
-      <img class="brand__logo" src="/logo.png" alt="FabHr" />
+      <img class="brand__logo" src="/logo.png" alt="FabHr" width="160" height="40" />
       <span class="brand__tag">People · Performance</span>
     </a>
 
@@ -11,22 +11,53 @@
       <a href="#" class="site-nav__link" (click)="$event.preventDefault()">Pricing</a>
       <a href="#" class="site-nav__link" (click)="$event.preventDefault()">Resources</a>
       <a href="#" class="site-nav__link" (click)="$event.preventDefault()">Services</a>
-      <a
-        routerLink="/templates"
-        class="site-nav__link"
-        [class.site-nav__link--active]="toolsNavActive()"
-        (click)="closeMobileNav()"
-      >
-        Tools
-      </a>
-      <a
-        routerLink="/resume"
-        class="site-nav__link"
-        [class.site-nav__link--active]="resumeNavActive()"
-        (click)="closeMobileNav()"
-      >
-        Resumes
-      </a>
+      <div class="nav-tools-wrap">
+        <button
+          type="button"
+          class="site-nav__link site-nav__link--btn"
+          [class.site-nav__link--active]="toolsNavActive() || toolsMenuOpen"
+          [attr.aria-expanded]="toolsMenuOpen"
+          (click)="toggleToolsMenu($event)"
+        >
+          Tools
+        </button>
+        @if (toolsMenuOpen) {
+          <div class="tools-dropdown" role="menu" (click)="$event.stopPropagation()">
+            <a
+              routerLink="/templates"
+              class="tools-dropdown__item"
+              role="menuitem"
+              (click)="closeToolsMenu()"
+            >
+              Offer Letter
+            </a>
+            <a
+              routerLink="/hr-compliance"
+              class="tools-dropdown__item"
+              role="menuitem"
+              (click)="closeToolsMenu()"
+            >
+              HR Compliance
+            </a>
+            <a
+              routerLink="/salary"
+              class="tools-dropdown__item"
+              role="menuitem"
+              (click)="closeToolsMenu()"
+            >
+              Salary
+            </a>
+            <a
+              routerLink="/resume"
+              class="tools-dropdown__item"
+              role="menuitem"
+              (click)="closeToolsMenu()"
+            >
+              Resumes
+            </a>
+          </div>
+        }
+      </div>
       <a href="#" class="site-nav__link" (click)="$event.preventDefault()">About Us</a>
       <a href="#" class="site-nav__link" (click)="$event.preventDefault()">Contact Us</a>
       <a href="#" class="site-nav__link" (click)="$event.preventDefault()">Blogs</a>
@@ -88,22 +119,53 @@
       <a href="#" class="site-nav__link" (click)="$event.preventDefault(); closeMobileNav()">Pricing</a>
       <a href="#" class="site-nav__link" (click)="$event.preventDefault(); closeMobileNav()">Resources</a>
       <a href="#" class="site-nav__link" (click)="$event.preventDefault(); closeMobileNav()">Services</a>
-      <a
-        routerLink="/templates"
-        class="site-nav__link"
-        [class.site-nav__link--active]="toolsNavActive()"
-        (click)="closeMobileNav()"
-      >
-        Tools
-      </a>
-      <a
-        routerLink="/resume"
-        class="site-nav__link"
-        [class.site-nav__link--active]="resumeNavActive()"
-        (click)="closeMobileNav()"
-      >
-        Resumes
-      </a>
+      <div class="nav-tools-wrap nav-tools-wrap--mobile">
+        <button
+          type="button"
+          class="site-nav__link site-nav__link--btn"
+          [class.site-nav__link--active]="toolsNavActive() || toolsMenuOpen"
+          [attr.aria-expanded]="toolsMenuOpen"
+          (click)="toggleToolsMenu($event)"
+        >
+          Tools
+        </button>
+        @if (toolsMenuOpen) {
+          <div class="tools-dropdown tools-dropdown--mobile" role="menu">
+            <a
+              routerLink="/templates"
+              class="tools-dropdown__item"
+              role="menuitem"
+              (click)="closeMobileNav()"
+            >
+              Offer Letter
+            </a>
+            <a
+              routerLink="/hr-compliance"
+              class="tools-dropdown__item"
+              role="menuitem"
+              (click)="closeMobileNav()"
+            >
+              HR Compliance
+            </a>
+            <a
+              routerLink="/salary"
+              class="tools-dropdown__item"
+              role="menuitem"
+              (click)="closeMobileNav()"
+            >
+              Salary
+            </a>
+            <a
+              routerLink="/resume"
+              class="tools-dropdown__item"
+              role="menuitem"
+              (click)="closeMobileNav()"
+            >
+              Resumes
+            </a>
+          </div>
+        }
+      </div>
       <a href="#" class="site-nav__link" (click)="$event.preventDefault(); closeMobileNav()">About Us</a>
       <a href="#" class="site-nav__link" (click)="$event.preventDefault(); closeMobileNav()">Contact Us</a>
       <a href="#" class="site-nav__link" (click)="$event.preventDefault(); closeMobileNav()">Blogs</a>
